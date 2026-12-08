@@ -58,6 +58,9 @@ export default function SlidingNumbers() {
   const [thinking, setThinking] = useState(false);
   const [premium, setPremiumState] = useState(false);
   const [tries, setTries] = useState(5);
+  // The date is read on the client after mount: rendering it during SSR/prerender would bake in the build date and
+  // mismatch on hydration (React #425/#418).
+  const [day, setDay] = useState('');
   const [name, setName] = useState('');
   const [posted, setPosted] = useState(false);
   const [leaderboard, setLeaderboard] = useState<Score[]>([]);
@@ -107,6 +110,7 @@ export default function SlidingNumbers() {
     if (!sessionId) verifyEntitlement().then(setPremiumState);
     setTries(getDailyTries());
     setStreak(dailyStreak());
+    setDay(todayKey());
     newGame(3, 'practice');
     if (!LS.get('sliding_numbers_seen_help')) { setModal('help'); LS.set('sliding_numbers_seen_help', '1'); }
     return () => stopTimer();
@@ -306,7 +310,7 @@ export default function SlidingNumbers() {
 
       <div className="modes" role="tablist" aria-label="Mode">
         <button role="tab" aria-selected={mode === 'daily'} className={mode === 'daily' ? 'on' : ''} onClick={() => newGame(DAILY_SIZE, 'daily')}>
-          Daily <small>{todayKey()}{streak > 0 ? ` · ${streak}-day streak` : ' · 4x4'}</small>
+          Daily <small>{day}{streak > 0 ? ` · ${streak}-day streak` : ' · 4x4'}</small>
         </button>
         {[3, 4, 5].map((s) => (
           <button key={s} role="tab" aria-selected={mode === 'practice' && n === s} className={mode === 'practice' && n === s ? 'on' : ''} onClick={() => newGame(s, 'practice')}>
